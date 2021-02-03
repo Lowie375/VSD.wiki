@@ -5,7 +5,7 @@ Expect updates in the coming days as I work on explaining what makes the VSD run
 
 ### Future wiki map
 - General
-  - Excel Logic Formulas
+  - Excel Logic Formulas + Operators
 - VSD 
   - Data Processor
   - Index System + Data Lookup
