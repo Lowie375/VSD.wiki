@@ -1,0 +1,39 @@
+## Data Processor (WIP)
+
+The Data Processor is the most important part of each VSD. It takes raw match data, organizes it, and stores it in an easily-viewable format for analysis. Without it, the VSD would be useless.
+
+The data processor found in VSD19 and VSD20, DP19, is made up of two components: the formula block and the processor macro. The data processor in VSD18, on the other hand, consists solely of a series of formula blocks.
+
+***
+
+### The Processor Formula
+
+The table cells in the processor sheet of each VSD contain a variation of this formula, one you may or may not have seen before:
+
+`{=IFERROR(IF(INDEX(RawData,SMALL(IF(RawTeams=$A$1,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2))="","0",INDEX(RawData,SMALL(IF(RawTeams=$A$2,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2))),"--")}`
+
+Now, this may look like a heap of gibberish nonsense, but trust me, everything in it serves a purpose. Let's break it down piece-by-piece to see how it works:
+
+First, notice that the formula is wrapped in curly brackets or braces `{}`. This designates it as an **array formula**. An array formula, like the name implies, accepts an array of values as inputs and/or returns an array of values as its output.  
+To designate a formula as an array formula, hit `Ctrl+Shift+Enter` (or equivalent) once you've entered it. This will automatically add braces `{}` around your formula.  
+Please note the braces denoting an array formula **can not be added manually**, and that they **will be removed if you edit** the formula again.
+
+Now, let's get back to the contents of the formula itself. Notice that this formula is just another smaller formula wrapped in an `IFERROR` function. We can ignore the `IFERROR` function for now, leaving us with the following formula:
+
+`{=IF(INDEX(RawData,SMALL(IF(RawTeams=$A$2,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2))="","0",INDEX(RawData,SMALL(IF(RawTeams=$A$2,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2)))}`
+
+Now, notice that this smaller formula is made up of two copies of a smaller inner formula wrapped in an `IF` function. We can ignore the `IF` function for the time being, and instead focus on one copy of the inner formula, leaving us with the core of the processor formula:
+
+`{=INDEX(RawData,SMALL(IF(RawTeams=$A$2,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2))}`
+
+Breaking this core formula down gives us the following:
+
+```
+{                                                                                    }
+ =INDEX(                                                                            )
+        RawData, SMALL(                                             )-$X$1, ROW(2:2)
+                       IF(                            ), COLUMN(A:A)
+                          RawTeams=$A$2, ROW(RawTeams)
+```
+
+[TBA]
