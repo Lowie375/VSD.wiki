@@ -7,7 +7,7 @@ Expect updates in the coming days as I work on explaining what makes the VSD run
 - General
   - Excel Logic Formulas + Operators
 - VSD 
-  - Data Processor
+  - [Data Processor](/Lowie375/VSD/wiki/Data-Processor)
   - Index System + Data Lookup
   - Comparisons
   - API Integration
