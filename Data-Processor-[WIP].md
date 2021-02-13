@@ -70,6 +70,15 @@ These two functions form the wrapper for the core formula. With the core formula
 
 The wrapper formed by these functions completes the processor formula, allowing it to process data much more smoothly.
 
+### The Formula Block
+
+The Data Processor is made up of multiple instances of the processor formula above, creating what I call a formula block.<br>
+When processing data, the entire formula block is activated, running the processor formula multiple times with different dynamic values (as determined by each formula's position within the formula block). Each instance of the processor formula returns a different data point, contributing to the formula block's output of an entire team's processed data. This output is then fed into the `Storage` sheet by the data processing macro.
+
+### The Processor Macro
+
+[TBA]
+
 ### Conclusion
 
-And that's the breakdown of the VSD's processor formula! I hope you learned something about what it does and how it works, and now have some new formula knowledge that you can apply to other spreadsheets!
+And that's the breakdown of the VSD's processor formula! I hope you learned something about what it does and how it works, and now have some new knowledge about formulas and macros that you can apply to other spreadsheets!
