@@ -1,4 +1,4 @@
-## Data Processor (WIP)
+## Data Processor
 
 The Data Processor is the most important part of each VSD. It takes raw match data, organizes it, and stores it in an easily-viewable format for analysis. Without it, the VSD would be useless.
 
