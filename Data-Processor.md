@@ -15,7 +15,7 @@ The table cells in the processor sheet of each VSD contain a variation of this f
 Now, this may look like a heap of gibberish nonsense, but trust me, everything in it serves a purpose. Let's break it down piece-by-piece to see how it works:
 
 First, notice that the formula is wrapped in curly brackets or braces `{}`. This designates it as an **array formula**. An array formula, like the name implies, accepts an array of values as inputs and/or returns an array of values as its output.  
-To designate a formula as an array formula, hit `Ctrl+Shift+Enter` (or equivalent) once you've entered it. This will automatically add braces `{}` around your formula.  
+To designate a formula as an array formula, hit `Ctrl+Shift+Enter` (or your operating system's equivalent) once you've entered it. This will automatically add braces `{}` around your formula.  
 Please note the braces denoting an array formula **can not be added manually**, and that they **will be removed if you edit** the formula again.
 
 Now, let's get back to the contents of the formula itself. Notice that this formula is just another smaller formula wrapped in an `IFERROR` function. We can ignore the `IFERROR` function for now, leaving us with the following formula:
@@ -29,11 +29,35 @@ Now, notice that this smaller formula is made up of two copies of a smaller inne
 Breaking this core formula down gives us the following:
 
 ```
-{                                                                                    }
- =INDEX(                                                                            )
+{=INDEX(                                                                            )}
         RawData, SMALL(                                             )-$X$1, ROW(2:2)
                        IF(                            ), COLUMN(A:A)
                           RawTeams=$A$2, ROW(RawTeams)
 ```
 
-[TBA]
+To fully make sense of this, I'll need to give context for some of the terms in this formula:
+- **`RawData`** = `INPUT!$A$3:$AC$10370`: A range containing all the data in the INPUT sheet
+- **`RawTeams`** = `INPUT!$A$3:$A$10002`: A range containing all the team numbers entered into the INPUT sheet
+- **`$A$2`** = `DP19!$A$2`: A cell containing the number of the team whose data is being processed
+- **`$X$1`** = `DP19!$X$1`: A cell containing a constant which aligns data to the correct cells
+- **`ROW()`** and **`COLUMN()`**: Dynamic values; values which change based on the row/column an instance of the processor formula is located in
+
+Now that those terms have been put into context, we can take a loot at how this formula actually works!
+
+- `INDEX(range, row, column)` returns a value at a specific row and column within a range. In this case, it returns a value in `RawData` (the range) at a dynamically-determined column (`ROW()`) and a row determined by...
+  - `SMALL(array, k)`, which returns the `k`-th smallest value in an array. Here, it is being fed...
+    - `IF(RawTeams=$A$2, ROW(RawTeams))`, an if statement which checks if the team number of the team that is being processed (`$A$2`). Since the processor formula is an array formula, the entire `RawTeams` array is fed into this statement, which checks every team number entry in the array to see if it matches the team number in cell `A2`. If an entry is a match, that entry's row is returned (`ROW(RawTeams)`).
+  - Then, of the matches from the if statement, the `k`-th smallest (with `k` being determined by the dynamic value `COLUMN()`) is returned. If there are no matches, the `SMALL` function will throw an error.
+- As long as no error is thrown, the output from the `SMALL` function will be subtracted by the shift constant (`$X$1`), and the resulting output will be the row fed into the `INDEX` function, which will return one piece of data from the `INPUT` sheet.
+
+Now, remember those `IF` and `IFERROR` functions we ignored before? Let's step back and take a look at them in the full processor formula:<br>
+(For simplicity's sake, I'll substitute the core formula we just broke down with `<<CORE>>`)
+
+```
+{=IFERROR(                              ), "--")}
+          IF(<<CORE>>)="", "0", <<CORE>>
+```
+
+With the messy core formula out of the way, it's much easier to see what these functions actually do!
+- `IFERROR(formula, return)` checks if any errors have been thrown by the formula passed into it, and returns the value specified in `return` if so. In this case, it's checking if `SMALL` (from the core formula) has thrown an error of if any other unexpected outcomes have taken place.
+- `IF(<<CORE>>)=""` checks if there was no data inputted into a certain cell (or, in other words, the core formula returned a blank cell). If so, it returns a "0" to reduce overall ambiguity.
