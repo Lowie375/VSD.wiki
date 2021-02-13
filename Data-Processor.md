@@ -1,4 +1,4 @@
-The Data Processor is the most important part of each VSD. It takes raw match data, organizes it, and stores it in an easily-viewable format for analysis. Without it, the VSD would be useless.
+The Data Processor is the most important part of each VSD. It takes raw match data, organizes it, and stores it in an easily-viewable format for analysis. Without it, the VSD would practically be useless.
 
 The data processor found in VSD19 and VSD20, DP19, is made up of two components: the formula block and the processor macro. The data processor in VSD18, on the other hand, consists solely of a series of formula blocks.
 
@@ -12,8 +12,8 @@ The table cells in the processor sheet of each VSD contain a variation of this f
 
 Now, this may look like a heap of gibberish nonsense, but trust me, everything in it serves a purpose. Let's break it down piece-by-piece to see how it works:
 
-First, notice that the formula is wrapped in curly brackets or braces `{}`. This designates it as an **array formula**. An array formula, like the name implies, accepts an array of values as inputs and/or returns an array of values as its output.  
-To designate a formula as an array formula, hit `Ctrl+Shift+Enter` (or your operating system's equivalent) once you've entered it. This will automatically add braces `{}` around your formula.  
+First, notice that the formula is wrapped in curly brackets or braces `{}`. This designates it as an **array formula**. An array formula, like the name implies, accepts an array of values as inputs and/or returns an array of values as its output.<br>
+To designate a formula as an array formula, hit `Ctrl+Shift+Enter` (or your operating system's equivalent) once you've entered it. This will automatically add braces `{}` around your formula.<br>
 Please note the braces denoting an array formula **can not be added manually**, and that they **will be removed if you edit** the formula again.
 
 Now, let's get back to the contents of the formula itself. Notice that this formula is just another smaller formula wrapped in an `IFERROR` function. We can ignore the `IFERROR` function for now, leaving us with the following formula:
@@ -32,11 +32,11 @@ Breaking this core formula down gives us the following:
 ```
 {=INDEX(                                                                            )}
         RawData, SMALL(                                             )-$X$1, ROW(2:2)
-                       IF(                            ), COLUMN(A:A)
-                          RawTeams=$A$2, ROW(RawTeams)
+                       IF(RawTeams=$A$2, ROW(RawTeams)), COLUMN(A:A)
 ```
 
 To fully make sense of this formula, I'll need to give context for some of the terms in it:
+
 - **`RawData`** = `INPUT!$A$3:$AC$10370`: A range containing all the data in the INPUT sheet
 - **`RawTeams`** = `INPUT!$A$3:$A$10002`: A range containing all the team numbers entered into the INPUT sheet
 - **`$A$2`** = `DP19!$A$2`: A cell containing the number of the team whose data is being processed
@@ -64,5 +64,12 @@ Now, remember those `IF` and `IFERROR` functions we ignored before? Let's step b
 ```
 
 These two functions form the wrapper for the core formula. With the core formula out of the way, it's much easier to see what they do!
+
 - `IFERROR(formula, return)` checks if any errors have been thrown by the formula passed into it, and returns the value specified in `return` if so. In this case, it's checking if `SMALL` (from the core formula) has thrown an error of if any other unexpected behaviour has taken place inside the core formula, and returning a "--" if so.
 - `IF(<<CORE>>)=""` checks if there was no data inputted into a certain cell (or, in other words, the core formula returned a blank cell). If so, it changes the value returned by the core formula to a "0" to avoid any potentially ambiguous behaviour when it is handled by the analysis formulas in other sheets.
+
+The wrapper formed by these functions completes the processor formula, allowing it to process data much more smoothly.
+
+### Conclusion
+
+And that's the breakdown of the VSD's processor formula! I hope you learned something about what it does and how it works, and now have some new formula knowledge that you can apply to other spreadsheets!
