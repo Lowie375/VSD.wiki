@@ -12,21 +12,20 @@ The table cells in the processor sheet of each VSD contain a variation of this f
 
 Now, this may look like a heap of gibberish nonsense, but trust me, everything in it serves a purpose. Let's break it down piece-by-piece to see how it works:
 
-First, notice that the formula is wrapped in curly brackets or braces `{}`. This designates it as an **array formula**. An array formula, like the name implies, accepts an array of values as inputs and/or returns an array of values as its output.<br>
+Notice that the formula is wrapped in curly brackets or braces `{}`. This designates it as an **array formula**. An array formula, like the name implies, accepts an array of values as inputs and/or returns an array of values as its output.<br>
 To designate a formula as an array formula, hit `Ctrl+Shift+Enter` (or your operating system's equivalent) once you've entered it. This will automatically add braces `{}` around your formula.<br>
 Please note the braces denoting an array formula **can not be added manually**, and that they **will be removed if you edit** the formula again.
 
-Now, let's get back to the contents of the formula itself. Notice that this formula is just another smaller formula wrapped in an `IFERROR` function. We can ignore the `IFERROR` function for now, leaving us with the following formula:
+### The Core Formula
+
+Now, let's look at the contents of the formula itself. Notice that this formula is just another smaller formula wrapped in an `IFERROR` function. We can ignore the `IFERROR` function for now, leaving us with the following formula:
 
 `{=IF(INDEX(RawData,SMALL(IF(RawTeams=$A$2,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2))="","0",INDEX(RawData,SMALL(IF(RawTeams=$A$2,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2)))}`
 
-Now, notice that this smaller formula is made up of two copies of a smaller inner formula wrapped in an `IF` function. We can ignore the `IF` function for the time being, and instead focus on one copy of the inner formula, leaving us with the core of the processor formula.
-
-### The Core Formula
+Now, notice that this smaller formula is made up of two copies of a smaller inner formula wrapped in an `IF` function. We can ignore the `IF` function for the time being, and instead focus on one copy of the inner formula. This leaves us with the core of the processor formula, the formula which does most of the work in the VSD:
 
 `{=INDEX(RawData,SMALL(IF(RawTeams=$A$2,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2))}`
 
-This is the core of the processor formula, the formula which does most of the heavy lifting in the VSD.<br>
 Breaking this core formula down gives us the following:
 
 ```
