@@ -26,7 +26,7 @@ Now, notice that this smaller formula is made up of two copies of a smaller inne
 
 `{=INDEX(RawData,SMALL(IF(RawTeams=$A$2,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2))}`
 
-This is the core of the processor formula, the formula which does most of the heavy lifting in the VSD.
+This is the core of the processor formula, the formula which does most of the heavy lifting in the VSD.<br>
 Breaking this core formula down gives us the following:
 
 ```
