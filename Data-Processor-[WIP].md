@@ -1,3 +1,5 @@
+## Data Processor
+
 The Data Processor is the most important part of each VSD. It takes raw match data, organizes it, and stores it in an easily-viewable format for analysis. Without it, the VSD would practically be useless.
 
 The data processor found in VSD19 and VSD20, DP19, is made up of two components: the formula block and the processor macro. The data processor in VSD18, on the other hand, consists solely of a series of formula blocks.
@@ -12,9 +14,9 @@ The table cells in the processor sheet of each VSD contain a variation of this f
 
 Now, this may look like a heap of gibberish nonsense, but trust me, everything in it serves a purpose. Let's break it down piece-by-piece to see how it works:
 
-Notice that the formula is wrapped in curly brackets or braces `{}`. This designates it as an **array formula**. An array formula, like the name implies, accepts an array of values as inputs and/or returns an array of values as its output.<br>
-To designate a formula as an array formula, hit `Ctrl+Shift+Enter` (or your operating system's equivalent) once you've entered it. This will automatically add braces `{}` around your formula.<br>
-Please note the braces denoting an array formula **can not be added manually**, and that they **will be removed if you edit** the formula again.
+Notice that the formula is wrapped in curly brackets or braces `{}`. This designates it as an ***array formula***. An array formula, like the name implies, accepts an array of values as inputs and/or returns an array of values as its output.  
+To designate a formula as an array formula, hit `Ctrl+Shift+Enter` (or your operating system's equivalent) once you've entered it. This will automatically add braces `{}` around your formula.  
+**Please note the braces denoting an array formula can not be added manually, and that they will be removed if you edit the formula again.**
 
 ### The Core Formula
 
@@ -28,7 +30,7 @@ Now, notice that this smaller formula is made up of two copies of a smaller inne
 
 Breaking this core formula down gives us the following:
 
-```
+```vb
 {=INDEX(                                                                            )}
         RawData, SMALL(                                             )-$X$1, ROW(2:2)
                        IF(RawTeams=$A$2, ROW(RawTeams)), COLUMN(A:A)
@@ -54,10 +56,10 @@ And that's the core processor formula! As complex as it may look, it's not too t
 
 ### The Formula Wrapper
 
-Now, remember those `IF` and `IFERROR` functions we ignored before? Let's step back and take a look at them in the full processor formula:<br>
+Now, remember those `IF` and `IFERROR` functions we ignored before? Let's step back and take a look at them in the full processor formula:  
 (For simplicity's sake, I'll substitute the core formula with `<<CORE>>`)
 
-```
+```vb
 {=IFERROR(                              ), "--")}
           IF(<<CORE>>)="", "0", <<CORE>>
 ```
@@ -71,7 +73,7 @@ The wrapper formed by these functions completes the processor formula, allowing 
 
 ### The Formula Block
 
-The Data Processor is made up of multiple instances of the processor formula above, creating what I call a formula block.<br>
+The Data Processor is made up of multiple instances of the processor formula above, creating what I call a formula block.  
 When processing data, the entire formula block is activated, running the processor formula multiple times with different dynamic values (as determined by each formula's position within the formula block). Each instance of the processor formula returns a different data point, contributing to the formula block's output of an entire team's processed data. This output is then fed into the `Storage` sheet by the data processing macro.
 
 ### The Processor Macro
