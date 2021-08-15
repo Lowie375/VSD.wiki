@@ -1,4 +1,4 @@
-## Data Processor
+# The Data Processor
 
 The Data Processor is the most important part of each VSD. It takes raw match data, organizes it, and stores it in an easily-viewable format for analysis. Without it, the VSD would practically be useless.
 
@@ -6,7 +6,7 @@ The data processor found in VSD19 and VSD20, DP19, is made up of two components:
 
 ***
 
-### The Processor Formula
+## The Processor Formula
 
 The table cells in the processor sheet of each VSD contain a variation of this formula, one you may or may not have seen before:
 
@@ -42,14 +42,14 @@ To fully make sense of this formula, I'll need to give context for some of the t
 - **`RawTeams`** = `INPUT!$A$3:$A$10002`: A range containing all the team numbers entered into the INPUT sheet
 - **`$A$2`** = `DP19!$A$2`: A cell containing the number of the team whose data is being processed
 - **`$X$1`** = `DP19!$X$1`: A cell containing a constant which aligns data to the correct cells
-- **`ROW()`** and **`COLUMN()`**: Dynamic values; values which change based on the row/column an instance of the processor formula is located in
+- **`ROW()`** and **`COLUMN()`**: Dynamic values which change based on the row/column an instance of the processor formula is located in
 
 Now that those terms have been put into context, we can take a look at how this formula actually works!
 
 - `INDEX(range, row, column)` returns a value at a specific row and column within a range. In this case, it returns a value in `RawData` (the range) at a dynamically-determined column (`ROW()`) and a row determined by...
   - `SMALL(array, k)`, which returns the `k`-th smallest value in an array. Here, it is being fed...
-    - `IF(RawTeams=$A$2, ROW(RawTeams))`, an if statement which checks if the team number of the team that is being processed (`$A$2`). Since the processor formula is an array formula, the entire `RawTeams` array is fed into this statement, which checks every team number entry in the array to see if it matches the team number in cell `A2`. If an entry is a match, that entry's row is returned (`ROW(RawTeams)`).
-  - Then, of the matches from the if statement, the `k`-th smallest (with `k` being determined by the dynamic value `COLUMN()`) is returned. If there are no matches, the `SMALL` function will throw an error.
+    - `IF(RawTeams=$A$2, ROW(RawTeams))`, an if statement which checks if the team number of the team that is being processed (`$A$2`)matches a team number in `RawTeams`. Since the processor formula is an array formula, *the entire `RawTeams` array* is fed into this statement, which checks every team number entry in the array to see if it matches the team number in cell `A2`. If an entry is a match, that entry's row is returned (`ROW(RawTeams)`).
+  - Then, of the matches from the if statement, the `k`-th smallest (with `k` being determined by the dynamic value `COLUMN()`) is returned. Since all the matches will have the same team number (`$A$2`), this effectively returns the `k`-th instance of that number in `RawTeams`. If there are no matches, the `SMALL` function will throw an error.
 - As long as no error is thrown, the output from the `SMALL` function will be subtracted by the shift constant (`$X$1`), and the resulting output will be the row fed into the `INDEX` function, which will return one piece of data from the `INPUT` sheet.
 
 And that's the core processor formula! As complex as it may look, it's not too tough to see what it does once you break it down.
@@ -73,13 +73,21 @@ The wrapper formed by these functions completes the processor formula, allowing 
 
 ### The Formula Block
 
-The Data Processor is made up of multiple instances of the processor formula above, creating what I call a formula block.  
+The Data Processor is made up of multiple instances of the processor formula above, creating what I will call a ***formula block***.  
 When processing data, the entire formula block is activated, running the processor formula multiple times with different dynamic values (as determined by each formula's position within the formula block). Each instance of the processor formula returns a different data point, contributing to the formula block's output of an entire team's processed data. This output is then fed into the `Storage` sheet by the data processing macro.
 
-### The Processor Macro
+## The Processor Macro
+
+The Processor macro is a simple macro which iterates through each team in the team list, processing and copying data to `Storage` for each team at the event.
 
 [TBA]
 
-### Conclusion
+## Other Stuff
 
-And that's the breakdown of the VSD's processor formula! I hope you learned something about what it does and how it works, and now have some new knowledge about formulas and macros that you can apply to other spreadsheets!
+### Feeds
+
+[TBA]
+
+## Conclusion
+
+So that's the breakdown of the VSD's processor! I hope you learned something about what it does and how it works, and now have some new knowledge about formulas and macros that you can apply to other spreadsheets!
