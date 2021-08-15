@@ -4,8 +4,6 @@ The Data Processor is the most important part of each VSD. It takes raw match da
 
 The data processor found in VSD19 and VSD20, DP19, is made up of two components: the formula block and the processor macro. The data processor in VSD18, on the other hand, consists solely of a series of formula blocks.
 
-***
-
 ## The Processor Formula
 
 The table cells in the processor sheet of each VSD contain a variation of this formula, one you may or may not have seen before:
