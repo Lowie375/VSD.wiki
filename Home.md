@@ -14,9 +14,10 @@ Do be warned that the VSD is no simple machine: there's a lot to unpack in this 
 ### VSD
 
 - Input Sheet
-- [Data Processor](/Lowie375/VSD/wiki/Data-Processor-%5BWIP%5D)
-  - Processor Formulas
-  - Processor Macro
+- [Data Processor](/Lowie375/VSD/wiki/Data-Processor)
+  - [Processor Formula](/Lowie375/VSD/wiki/Data-Processor#the-processor-formula)
+  - [Processor Macro](/Lowie375/VSD/wiki/Data-Processor#the-processor-macro-vsd19vsd20)
+  - [Other Stuff](/Lowie375/VSD/wiki/Data-Processor#other-stuff)
 - Data Storage + Access
   - Index System
   - Data Lookup
