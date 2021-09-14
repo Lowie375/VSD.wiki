@@ -8,7 +8,7 @@ The data processor found in VSD19 and VSD20, DP19, is made up of two components:
 
 The table cells in the processor sheet of each VSD contain a variation of this formula, one you may or may not have seen before:
 
-```vb
+```excel
 {=IFERROR(IF(INDEX(RawData,SMALL(IF(RawTeams=$A$1,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2))="","0",INDEX(RawData,SMALL(IF(RawTeams=$A$2,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2))),"--")}
 ```
 
@@ -22,19 +22,19 @@ To designate a formula as an array formula, hit `Ctrl+Shift+Enter` (or your oper
 
 Now, let's look at the contents of the formula itself. Notice that this formula is just another smaller formula wrapped in an `IFERROR` function. We can ignore the `IFERROR` function for now, leaving us with the following formula:
 
-```vb
+```excel
 {=IF(INDEX(RawData,SMALL(IF(RawTeams=$A$2,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2))="","0",INDEX(RawData,SMALL(IF(RawTeams=$A$2,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2)))}
 ```
 
 Now, notice that this smaller formula is made up of two copies of a smaller inner formula wrapped in an `IF` function. We can ignore the `IF` function for the time being, and instead focus on one copy of the inner formula. This leaves us with the core of the processor formula, the formula which does most of the work in the VSD:
 
-```vb
+```excel
 {=INDEX(RawData,SMALL(IF(RawTeams=$A$2,ROW(RawTeams)),COLUMN(A:A))-$X$1,ROW(2:2))}
 ```
 
 Breaking this core formula down gives us the following:
 
-```vb
+```excel
 {=INDEX(                                                                            )}
         RawData, SMALL(                                             )-$X$1, ROW(2:2)
                        IF(RawTeams=$A$2, ROW(RawTeams)), COLUMN(A:A)
@@ -50,9 +50,9 @@ To fully make sense of this formula, I'll need to give context for some of the t
 
 Now that those terms have been put into context, we can take a look at how this formula actually works!
 
-- `INDEX(range, row, column)` returns a value at a specific row and column within a range. In this case, it returns a value in `RawData` (the range) at a dynamically-determined column (`ROW()`) and a row determined by...
-  - `SMALL(array, k)`, which returns the `k`-th smallest value in an array. Here, it is being fed...
-    - `IF(RawTeams=$A$2, ROW(RawTeams))`, an if statement which checks if the team number of the team that is being processed (`$A$2`)matches a team number in `RawTeams`. Since the processor formula is an array formula, *the entire `RawTeams` array* is fed into this statement, which checks every team number entry in the array to see if it matches the team number in cell `A2`. If an entry is a match, that entry's row is returned (`ROW(RawTeams)`).
+- **`INDEX(range, row, column)`** returns a value at a specific row and column within a range. In this case, it returns a value in `RawData` (the range) at a dynamically-determined column (`ROW()`) and a row determined by...
+  - **`SMALL(array, k)`**, which returns the `k`-th smallest value in an array. Here, it is being fed...
+    - **`IF(RawTeams=$A$2, ROW(RawTeams))`**, an if statement which checks if the team number of the team that is being processed (`$A$2`) matches a team number in `RawTeams`. Since the processor formula is an array formula, *the entire `RawTeams` array* is fed into this statement, which checks every team number entry in the array to see if it matches the team number in cell `A2`. If an entry is a match, that entry's row is returned (`ROW(RawTeams)`).
   - Then, of the matches from the if statement, the `k`-th smallest (with `k` being determined by the dynamic value `COLUMN()`) is returned. Since all the matches will have the same team number (`$A$2`), this effectively returns the `k`-th instance of that number in `RawTeams`. If there are no matches, the `SMALL` function will throw an error.
 - As long as no error is thrown, the output from the `SMALL` function will be subtracted by the shift constant (`$X$1`), and the resulting output will be the row fed into the `INDEX` function, which will return one piece of data from the `INPUT` sheet.
 
@@ -63,15 +63,15 @@ And that's the core processor formula! As complex as it may look, it's not too t
 Now, remember those `IF` and `IFERROR` functions we ignored before? Let's step back and take a look at them in the full processor formula:  
 (For simplicity's sake, I'll substitute the core formula with `<<CORE>>`)
 
-```vb
+```excel
 {=IFERROR(                              ), "--")}
           IF(<<CORE>>)="", "0", <<CORE>>
 ```
 
 These two functions form the wrapper for the core formula. With the core formula out of the way, it's much easier to see what they do!
 
-- `IFERROR(formula, return)` checks if any errors have been thrown by the formula passed into it, and returns the value specified in `return` if so. In this case, it's checking if `SMALL` (from the core formula) has thrown an error of if any other unexpected behaviour has taken place inside the core formula, and returning a "--" if so.
-- `IF(<<CORE>>)=""` checks if there was no data inputted into a certain cell (or, in other words, the core formula returned a blank cell). If so, it changes the value returned by the core formula to a "0" to avoid any potentially ambiguous behaviour when it is handled by the analysis formulas in other sheets.
+- **`IFERROR(formula, return)`** checks if any errors have been thrown by the formula passed into it, and returns the value specified in `return` if so. In this case, it's checking if `SMALL` (from the core formula) has thrown an error of if any other unexpected behaviour has taken place inside the core formula, and returning a "--" if so.
+- **`IF(<<CORE>>)=""`** checks if there was no data inputted into a certain cell (or, in other words, the core formula returned a blank cell). If so, it changes the value returned by the core formula to a "0" to avoid any potentially ambiguous behaviour when it is handled by the analysis formulas in other sheets.
 
 The wrapper formed by these functions completes the processor formula, allowing it to process data much more smoothly.
 
